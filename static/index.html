@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>SONIC · TEN | Music Top10 Recorder</title>
+
+    <!-- 引入样式 -->
+    <link rel="stylesheet" href="https://unpkg.com/element-plus/dist/index.css" />
+
+        <!-- 原有内容 -->
+
+    <!-- 添加noscript警告（在body显示） -->
+    <noscript>
+        <div style="position:fixed; top:0; left:0; right:0; background:#e53e3e; color:white; text-align:center; padding:15px; z-index:9999; font-weight:bold;">
+            ⚠️ 请启用JavaScript以继续访问
+        </div>
+    </noscript>
+
+    <!-- 引入auth.js -->
+    <script src="/auth.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #f5f3f0;
+            color: #2c3e50;
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        body.dialog-open {
+            overflow: hidden !important;
+            position: fixed;
+            width: 100%;
+            height: 100%;
+        }
+
+        .app-wrapper {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #fdfcfb 0%, #e9e4dd 100%);
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            padding: 1.5rem 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+        }
+
+        /* 移动端 header 适配 */
+        @media (max-width: 768px) {
+            .header {
+                padding: 1rem 1rem;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+        }
+
+        .logo h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            background: linear-gradient(140deg, #b4535a, #c27b6f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        /* 移动端 logo 适配 */
+        @media (max-width: 768px) {
+            .logo h1 {
+                font-size: 1.5rem;
+            }
+        }
+
+        .logo p {
+            color: #8b7b72;
+            font-size: 0.9rem;
+            margin-top: 4px;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        /* 移动端 logo 副文本适配 */
+        @media (max-width: 768px) {
+            .logo p {
+                font-size: 0.7rem;
+                margin-top: 2px;
+            }
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        /* 移动端操作按钮适配 */
+        @media (max-width: 768px) {
+            .header-actions {
+                gap: 8px;
+            }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2.5rem 2rem;
+        }
+
+        /* 移动端容器适配 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem 0.75rem;
+            }
+        }
+
+        /* 时间轴样式 - 移动端优化 */
+        .timeline {
+            position: relative;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, #d4b5a5, #b5a094);
+            opacity: 0.3;
+        }
+
+        /* 移动端时间轴线适配 */
+        @media (max-width: 768px) {
+            .timeline::before {
+                left: 15px;
+            }
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 60px;
+            margin-bottom: 40px;
+        }
+
+        /* 移动端时间项适配 */
+        @media (max-width: 768px) {
+            .timeline-item {
+                padding-left: 40px;
+                margin-bottom: 30px;
+            }
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: 11px;
+            top: 20px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #b48c7c;
+            box-shadow: 0 4px 10px rgba(180, 140, 124, 0.3);
+            z-index: 2;
+        }
+
+        /* 移动端时间点适配 */
+        @media (max-width: 768px) {
+            .timeline-dot {
+                left: 6px;
+                top: 15px;
+                width: 16px;
+                height: 16px;
+            }
+        }
+
+        .timeline-date {
+            display: inline-block;
+            background: #e6dbd2;
+            padding: 6px 18px;
+            border-radius: 30px;
+            font-size: 0.95rem;
+            color: #5e4b3e;
+            font-weight: 500;
+            margin-bottom: 16px;
+            letter-spacing: 0.3px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+        }
+
+        /* 移动端日期适配 */
+        @media (max-width: 768px) {
+            .timeline-date {
+                padding: 4px 12px;
+                font-size: 0.8rem;
+                margin-bottom: 12px;
+                max-width: 100%;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+        }
+
+        /* 主卡片 - 记录容器 */
+        .record-card {
+            background: white;
+            border-radius: 32px;
+            padding: 28px 24px;
+            box-shadow: 0 20px 40px -15px rgba(90, 65, 50, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(5px);
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .record-card:hover {
+            box-shadow: 0 25px 50px -18px rgba(120, 85, 70, 0.25);
+            transform: translateY(-3px);
+        }
+
+        /* 移动端卡片适配 */
+        @media (max-width: 768px) {
+            .record-card {
+                border-radius: 20px;
+                padding: 16px 12px;
+            }
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px dashed #efdfd5;
+        }
+
+        /* 移动端卡片头部适配 */
+        @media (max-width: 640px) {
+            .record-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+                margin-bottom: 16px;
+                padding-bottom: 12px;
+            }
+        }
+
+        .record-id {
+            font-size: 1.2rem;
+            font-weight: 300;
+            color: #baa295;
+            letter-spacing: 1px;
+        }
+
+        /* 移动端ID适配 */
+        @media (max-width: 768px) {
+            .record-id {
+                font-size: 1rem;
+            }
+        }
+
+        .record-id span {
+            font-weight: 600;
+            color: #a37964;
+            font-size: 1.4rem;
+            margin-left: 8px;
+        }
+
+        /* 移动端ID数字适配 */
+        @media (max-width: 768px) {
+            .record-id span {
+                font-size: 1.2rem;
+                margin-left: 5px;
+            }
+        }
+
+        .action-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* 移动端操作组适配 */
+        @media (max-width: 768px) {
+            .action-group {
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+        }
+
+        /* 音乐卡片网格 - 移动端响应式保留原网格布局但适配小屏 */
+        .music-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        /* 移动端网格适配 - 保持原设计但适应屏幕 */
+        @media (max-width: 1200px) {
+            .music-grid {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 800px) {
+            .music-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 500px) {
+            .music-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+        }
+
+        /* 单个音乐卡片 - 完全保留原样式，只做必要的移动端缩放在最下面 */
+        .music-item {
+            background: #fefaf7;
+            border-radius: 20px;
+            padding: 16px 12px 14px;
+            transition: all 0.25s;
+            border: 1px solid #f5e7df;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 4px 10px rgba(190, 155, 135, 0.05);
+            width: 100%;
+            min-width: 0;
+        }
+
+        .music-item:hover {
+            background: white;
+            border-color: #ddc5b8;
+            box-shadow: 0 10px 20px -8px rgba(140, 100, 80, 0.15);
+            transform: scale(1.02);
+            z-index: 5;
+        }
+
+        /* 移动端卡片内边距适配 */
+        @media (max-width: 500px) {
+            .music-item {
+                padding: 12px 8px 10px;
+                border-radius: 16px;
+            }
+        }
+
+        .music-number {
+            position: absolute;
+            top: -6px;
+            left: -6px;
+            width: 28px;
+            height: 28px;
+            background: #c8917c;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: 0 3px 8px rgba(200, 145, 124, 0.4);
+        }
+
+        /* 移动端序号适配 */
+        @media (max-width: 500px) {
+            .music-number {
+                width: 24px;
+                height: 24px;
+                font-size: 0.8rem;
+            }
+        }
+
+        .music-cover {
+            width: 100%;
+            aspect-ratio: 1/1;
+            border-radius: 16px;
+            object-fit: cover;
+            margin-bottom: 12px;
+            box-shadow: 0 8px 18px -6px rgba(80, 50, 35, 0.2);
+            background: #ede0d8;
+            border: 2px solid white;
+        }
+
+        /* 移动端封面适配 */
+        @media (max-width: 500px) {
+            .music-cover {
+                border-radius: 12px;
+                margin-bottom: 8px;
+            }
+        }
+
+        .empty-cover {
+            width: 100%;
+            aspect-ratio: 1/1;
+            border-radius: 16px;
+            background: linear-gradient(145deg, #eee3db, #f1e8e1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #bfa798;
+            font-size: 2rem;
+            margin-bottom: 12px;
+            border: 2px solid white;
+            box-shadow: 0 8px 18px -6px rgba(80, 50, 35, 0.1);
+        }
+
+        /* 移动端空封面适配 */
+        @media (max-width: 500px) {
+            .empty-cover {
+                border-radius: 12px;
+                font-size: 1.5rem;
+                margin-bottom: 8px;
+            }
+        }
+
+        .music-name {
+            font-weight: 600;
+            font-size: 1rem;
+            color: #442f26;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding: 0 2px;
+            width: 100%;
+        }
+
+        /* 移动端歌名适配 */
+        @media (max-width: 500px) {
+            .music-name {
+                font-size: 0.8rem;
+                margin-bottom: 2px;
+            }
+        }
+
+        .music-artist {
+            font-size: 0.85rem;
+            color: #957a6b;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            width: 100%;
+        }
+
+        /* 移动端艺术家适配 */
+        @media (max-width: 500px) {
+            .music-artist {
+                font-size: 0.7rem;
+            }
+        }
+
+        /* 按钮样式 - 完全保留原样式 */
+        .btn {
+            padding: 8px 20px;
+            border-radius: 30px;
+            border: none;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+            border: 1px solid #dccbc0;
+            color: #5e4b3e;
+        }
+
+        .btn-primary {
+            background: #b68673;
+            border-color: #b68673;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #c79784;
+            border-color: #c79784;
+        }
+
+        .btn-danger {
+            background: #dbaa9a;
+            border-color: #dbaa9a;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #e6bba9;
+            border-color: #e6bba9;
+        }
+
+        .btn-sm {
+            padding: 5px 15px;
+            font-size: 0.85rem;
+        }
+
+        /* 移动端按钮适配 - 只缩小内边距，保留文字 */
+        @media (max-width: 768px) {
+            .btn {
+                padding: 6px 12px;
+                font-size: 0.85rem;
+            }
+            .btn-sm {
+                padding: 4px 10px;
+                font-size: 0.75rem;
+            }
+        }
+
+        /* 对话框样式 - 移动端优化 */
+        .dialog-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        /* 移动端对话框从底部弹出 */
+        @media (max-width: 768px) {
+            .dialog-overlay {
+                align-items: flex-end;
+            }
+        }
+
+        .dialog-content {
+            background: white;
+            border-radius: 32px;
+            width: 95%;
+            max-width: 1300px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.2);
+            animation: slideUp 0.3s ease;
+        }
+
+        /* 移动端对话框圆角和宽度适配 */
+        @media (max-width: 768px) {
+            .dialog-content {
+                width: 100%;
+                border-radius: 32px 32px 0 0;
+                margin: 0;
+                max-height: 85vh;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .dialog-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #f0e4dc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        /* 移动端头部内边距适配 */
+        @media (max-width: 768px) {
+            .dialog-header {
+                padding: 16px 20px;
+            }
+        }
+
+        .dialog-header h3 {
+            color: #5e4b3e;
+            font-size: 1.3rem;
+        }
+
+        /* 移动端标题适配 */
+        @media (max-width: 768px) {
+            .dialog-header h3 {
+                font-size: 1.1rem;
+            }
+        }
+
+        .dialog-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #b4a094;
+            padding: 0 8px;
+        }
+
+        .dialog-close:hover {
+            color: #5e4b3e;
+        }
+
+        .dialog-body {
+            padding: 24px;
+            overflow-y: auto;
+            flex: 1;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* 移动端主体内边距适配 */
+        @media (max-width: 768px) {
+            .dialog-body {
+                padding: 16px;
+            }
+        }
+
+        .dialog-footer {
+            padding: 20px 24px;
+            border-top: 1px solid #f0e4dc;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        /* 移动端底部内边距适配 */
+        @media (max-width: 768px) {
+            .dialog-footer {
+                padding: 16px 20px;
+            }
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* ========== 表格样式（桌面端） ========== */
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #e9dbd2;
+            border-radius: 16px;
+            background: white;
+            margin-top: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        }
+
+        .songs-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+            background: white;
+        }
+
+        .songs-table thead {
+            background: #f8f3ef;
+        }
+
+        .songs-table th {
+            height: 60px;
+            padding: 0 16px;
+            font-weight: 600;
+            color: #5e4b3e;
+            font-size: 0.95rem;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .songs-table td {
+            height: 77px;
+            padding: 0 16px;
+            background: white;
+            border-bottom: 1px solid #f0e4dc;
+            vertical-align: middle;
+        }
+
+        .songs-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .number-cell {
+            width: 60px;
+            text-align: center;
+            font-weight: 600;
+            color: #a37964;
+            font-size: 1.1rem;
+            background: #f8f3ef;
+        }
+
+        .songs-table input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #e9d9cf;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            background: #fefcfb;
+            transition: all 0.2s;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .songs-table input:focus {
+            outline: none;
+            border-color: #c8917c;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(200, 145, 124, 0.15);
+        }
+
+        .songs-table input::placeholder {
+            color: #cbb7ab;
+            font-size: 0.9rem;
+        }
+
+        .preview-cover {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 2px solid #f0e4dc;
+            background: #ede0d8;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        .empty-preview {
+            width: 48px;
+            height: 48px;
+            background: #ede0d8;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #bfa798;
+            font-size: 1.5rem;
+            border: 2px solid #f0e4dc;
+        }
+
+        /* 桌面端显示表格，移动端隐藏 */
+        .desktop-table-mode {
+            display: block;
+        }
+
+        /* ========== 移动端卡片编辑模式 ========== */
+        .mobile-edit-mode {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .desktop-table-mode {
+                display: none;
+            }
+            .mobile-edit-mode {
+                display: block;
+            }
+        }
+
+        .mobile-edit-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .mobile-edit-card {
+            background: #fefaf7;
+            border-radius: 20px;
+            padding: 16px;
+            border: 1px solid #f5e7df;
+            box-shadow: 0 4px 10px rgba(190, 155, 135, 0.05);
+            transition: all 0.25s;
+        }
+
+        .mobile-edit-card:hover {
+            background: white;
+            border-color: #ddc5b8;
+            box-shadow: 0 10px 20px -8px rgba(140, 100, 80, 0.15);
+        }
+
+        .mobile-card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #efdfd5;
+        }
+
+        .mobile-card-number {
+            width: 32px;
+            height: 32px;
+            background: #c8917c;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 1rem;
+            box-shadow: 0 3px 8px rgba(200, 145, 124, 0.4);
+            flex-shrink: 0;
+        }
+
+        .mobile-card-title {
+            font-weight: 600;
+            color: #442f26;
+            font-size: 1rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .mobile-card-content {
+            display: flex;
+            gap: 12px;
+        }
+
+        .mobile-card-cover {
+            width: 80px;
+            flex-shrink: 0;
+        }
+
+        .mobile-edit-cover {
+            width: 80px;
+            height: 80px;
+            border-radius: 12px;
+            object-fit: cover;
+            border: 2px solid white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            background: #ede0d8;
+        }
+
+        .mobile-empty-cover {
+            width: 80px;
+            height: 80px;
+            border-radius: 12px;
+            background: linear-gradient(145deg, #eee3db, #f1e8e1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #bfa798;
+            font-size: 2rem;
+            border: 2px solid white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .mobile-card-fields {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .mobile-field {
+            width: 100%;
+        }
+
+        .mobile-field input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #e9d9cf;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            background: white;
+            transition: all 0.2s;
+        }
+
+        .mobile-field input:focus {
+            outline: none;
+            border-color: #c8917c;
+            box-shadow: 0 0 0 3px rgba(200, 145, 124, 0.15);
+        }
+
+        .mobile-field input::placeholder {
+            color: #cbb7ab;
+            font-size: 0.8rem;
+        }
+
+        /* 提示框 - 移动端优化 */
+        .info-box {
+            margin-bottom: 16px;
+            padding: 14px 18px;
+            background: #f1e9e2;
+            border-radius: 16px;
+            color: #8b6f5e;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* 移动端提示框适配 */
+        @media (max-width: 768px) {
+            .info-box {
+                padding: 12px 14px;
+                border-radius: 12px;
+                font-size: 0.85rem;
+                gap: 8px;
+            }
+        }
+
+        .info-box a {
+            color: #b68673;
+            text-decoration: underline;
+            font-weight: 500;
+        }
+
+        /* 日期输入区域 - 移动端优化 */
+        .date-input-wrapper {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        /* 移动端日期输入区域适配 */
+        @media (max-width: 640px) {
+            .date-input-wrapper {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+        }
+
+        .date-label {
+            width: 130px;
+            color: #5e4b3e;
+            font-weight: 500;
+        }
+
+        /* 移动端日期标签适配 */
+        @media (max-width: 640px) {
+            .date-label {
+                width: 100%;
+            }
+        }
+
+        .date-input {
+            width: 200px;
+            padding: 10px 14px;
+            border: 1px solid #e2d3c9;
+            border-radius: 12px;
+        }
+
+        /* 移动端日期输入框适配 */
+        @media (max-width: 640px) {
+            .date-input {
+                width: 100%;
+            }
+        }
+
+        .date-hint {
+            margin-left: 12px;
+            color: #b4a094;
+            font-size: 0.9rem;
+        }
+
+        /* 移动端日期提示适配 */
+        @media (max-width: 640px) {
+            .date-hint {
+                margin-left: 0;
+                margin-top: 4px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="app-wrapper">
+            <div class="header">
+                <div class="logo">
+                    <h1>SONIC · TEN</h1>
+                    <p>MUSIC TOP10 ARCHIVE</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary" @click="handleAdd">ADD RECORD</button>
+                    <button class="btn" @click="fetchRecords">REFRESH</button>
+                </div>
+            </div>
+
+            <div class="container">
+                <!-- Loading -->
+                <div v-if="loading" style="text-align: center; padding: 80px;">
+                    <div style="font-size: 2rem; color: #baa295;">LOADING...</div>
+                </div>
+
+                <!-- Empty State -->
+                <div v-else-if="records.length === 0" style="text-align: center; padding: 80px;">
+                    <div style="font-size: 4rem; margin-bottom: 20px;">🎵</div>
+                    <p style="color: #8b7b72; margin-bottom: 20px; font-size: 1.2rem;">NO RECORDS YET, START YOUR FIRST TOP10</p>
+                    <button class="btn btn-primary" @click="handleAdd">CREATE NOW</button>
+                </div>
+
+                <!-- Timeline Records -->
+                <div v-else class="timeline">
+                    <div v-for="record in sortedRecords" :key="record.id" class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="timeline-date">{{ formatDate(record.created_at) }}</div>
+
+                        <div class="record-card">
+                            <div class="record-header">
+                                <div class="record-id">
+                                    RECORD <span>#{{ record.id }}</span>
+                                </div>
+                                <div class="action-group">
+                                    <button class="btn btn-sm" @click="handleEdit(record)">EDIT</button>
+                                    <button class="btn btn-sm btn-primary" @click="handleCopy(record)">DUPLICATE</button>
+                                    <button class="btn btn-sm btn-danger" @click="handleDelete(record)">DELETE</button>
+                                </div>
+                            </div>
+
+                            <!-- 10 Songs Grid -->
+                            <div class="music-grid">
+                                <div v-for="(song, idx) in record.songs" :key="idx" class="music-item">
+                                    <div class="music-number">{{ idx + 1 }}</div>
+
+                                    <!-- Cover -->
+                                    <img v-if="song.cover" :src="song.cover" class="music-cover" @error="e => e.target.style.display='none'">
+                                    <div v-else class="empty-cover">🎵</div>
+
+                                    <!-- Song Info -->
+                                    <div class="music-name" :title="song.name || 'Untitled'">
+                                        {{ song.name || 'UNTITLED' }}
+                                    </div>
+                                    <div class="music-artist" :title="song.artist">
+                                        {{ song.artist || 'UNKNOWN ARTIST' }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add/Edit Dialog -->
+        <div v-if="dialogVisible" class="dialog-overlay">
+            <div class="dialog-content">
+                <div class="dialog-header">
+                    <h3>{{ dialogTitle }}</h3>
+                    <button class="dialog-close" @click="dialogVisible = false">✕</button>
+                </div>
+
+                <div class="dialog-body">
+                    <!-- Date Input -->
+                    <div class="date-input-wrapper">
+                        <label class="date-label">RECORD DATE</label>
+                        <input type="text" v-model="form.created_at" placeholder="YYYY-MM-DD" class="date-input">
+                        <span class="date-hint">e.g. 2026-03-12</span>
+                    </div>
+
+                    <!-- Cover Helper -->
+                    <div class="info-box">
+                        <span style="font-size: 1.2rem;">🖼️</span>
+                        <span>Cover images can be obtained from <a href="https://i.oppsu.cn" target="_blank">i.oppsu.cn</a></span>
+                    </div>
+
+                    <!-- 桌面端表格模式 (宽度 > 768px 时显示) -->
+                    <div class="desktop-table-mode">
+                        <div class="table-wrapper">
+                            <table class="songs-table">
+                                <thead>
+                                    <tr>
+                                        <th class="number-cell">#</th>
+                                        <th>TRACK <span style="color: #c8917c;">*</span></th>
+                                        <th>ARTIST <span style="color: #c8917c;">*</span></th>
+                                        <th>ALBUM</th>
+                                        <th style="min-width: 250px;">COVER URL</th>
+                                        <th style="width: 70px; text-align: center;">PREVIEW</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="(song, index) in form.songs" :key="index">
+                                        <td class="number-cell">{{ index + 1 }}</td>
+                                        <td>
+                                            <input type="text" v-model="song.name" placeholder="Required">
+                                        </td>
+                                        <td>
+                                            <input type="text" v-model="song.artist" placeholder="Required">
+                                        </td>
+                                        <td>
+                                            <input type="text" v-model="song.album" placeholder="Optional">
+                                        </td>
+                                        <td>
+                                            <input type="text" v-model="song.cover" placeholder="https://">
+                                        </td>
+                                        <td>
+                                            <div style="display: flex; justify-content: center;">
+                                                <img v-if="song.cover" :src="song.cover" class="preview-cover" @error="e => e.target.style.display='none'">
+                                                <div v-else class="empty-preview">🎵</div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 移动端卡片编辑模式 (宽度 ≤ 768px 时显示) -->
+                    <div class="mobile-edit-mode">
+                        <div class="mobile-edit-grid">
+                            <div v-for="(song, index) in form.songs" :key="index" class="mobile-edit-card">
+                                <div class="mobile-card-header">
+                                    <div class="mobile-card-number">{{ index + 1 }}</div>
+                                    <div class="mobile-card-title">{{ song.name || 'UNTITLED' }}</div>
+                                </div>
+
+                                <div class="mobile-card-content">
+                                    <!-- 封面区域 -->
+                                    <div class="mobile-card-cover">
+                                        <img v-if="song.cover" :src="song.cover" class="mobile-edit-cover" @error="e => e.target.style.display='none'">
+                                        <div v-else class="mobile-empty-cover">🎵</div>
+                                    </div>
+
+                                    <!-- 输入字段区域 -->
+                                    <div class="mobile-card-fields">
+                                        <div class="mobile-field">
+                                            <input type="text" v-model="song.name" placeholder="Track name *">
+                                        </div>
+                                        <div class="mobile-field">
+                                            <input type="text" v-model="song.artist" placeholder="Artist *">
+                                        </div>
+                                        <div class="mobile-field">
+                                            <input type="text" v-model="song.album" placeholder="Album (optional)">
+                                        </div>
+                                        <div class="mobile-field">
+                                            <input type="text" v-model="song.cover" placeholder="Cover URL">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div v-if="formWarning" style="margin-top: 16px; padding: 12px; background: #f1e9e2; border-radius: 12px; color: #8b6f5e;">
+                        ℹ️ {{ formWarning }}
+                    </div>
+                </div>
+
+                <div class="dialog-footer">
+                    <button class="btn" @click="dialogVisible = false">CANCEL</button>
+                    <button class="btn btn-primary" @click="saveRecord" :disabled="saving">
+                        {{ saving ? 'SAVING...' : 'SAVE RECORD' }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vue, Element Plus and axios -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://unpkg.com/element-plus"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+    <script>
+        const { ref, reactive, onMounted, computed, nextTick, watch } = Vue;
+        const ElMessage = ElementPlus.ElMessage;
+        const ElMessageBox = ElementPlus.ElMessageBox;
+
+        const app = Vue.createApp({
+            setup() {
+                // State
+                const records = ref([]);
+                const loading = ref(false);
+                const dialogVisible = ref(false);
+                const dialogTitle = ref('ADD RECORD');
+                const saving = ref(false);
+                const formWarning = ref('');
+
+                // Form data
+                const form = reactive({
+                    id: null,
+                    created_at: '',
+                    songs: []
+                });
+
+                const API_BASE = 'http://localhost:8083/api';
+
+                // 监听对话框显示状态，控制body滚动
+                watch(dialogVisible, (val) => {
+                    if (val) {
+                        document.body.classList.add('dialog-open');
+                    } else {
+                        document.body.classList.remove('dialog-open');
+                    }
+                });
+
+                // Date formatting
+                const formatDate = (dateStr) => {
+                    if (!dateStr) return '';
+                    return dateStr.split('T')[0] || dateStr;
+                };
+
+                // Sort records
+                const sortedRecords = computed(() => {
+                    return [...records.value].sort((a, b) => {
+                        return String(b.created_at).localeCompare(String(a.created_at));
+                    });
+                });
+
+                // Initialize 10 empty songs (保持10首)
+                const initSongs = () => {
+                    return Array(10).fill().map(() => ({
+                        name: '',
+                        artist: '',
+                        album: '',
+                        cover: ''
+                    }));
+                };
+
+                // Fetch all records
+                const fetchRecords = async () => {
+                    loading.value = true;
+                    try {
+                        const res = await axios.get(`${API_BASE}/records`);
+                        if (res.data.code === 200) {
+                            records.value = res.data.data;
+                        } else {
+                            ElMessage.error('Failed to fetch: ' + res.data.msg);
+                        }
+                    } catch (err) {
+                        ElMessage.error('Cannot connect to backend. Please ensure server is running.');
+                        console.error(err);
+                    } finally {
+                        loading.value = false;
+                    }
+                };
+
+                // Add
+                const handleAdd = () => {
+                    dialogTitle.value = 'ADD RECORD';
+                    form.id = null;
+                    form.created_at = new Date().toISOString().split('T')[0];
+                    form.songs = initSongs();
+                    formWarning.value = '';
+                    dialogVisible.value = true;
+                };
+
+                // Edit
+                const handleEdit = (record) => {
+                    dialogTitle.value = 'EDIT RECORD';
+                    form.id = record.id;
+                    form.created_at = formatDate(record.created_at);
+                    form.songs = record.songs.map(s => ({ ...s }));
+                    dialogVisible.value = true;
+                };
+
+                // Duplicate
+                const handleCopy = (record) => {
+                    dialogTitle.value = 'DUPLICATE RECORD';
+                    form.id = null;
+                    form.created_at = new Date().toISOString().split('T')[0];
+                    form.songs = record.songs.map(s => ({ ...s }));
+                    formWarning.value = 'Songs copied from selected record';
+                    dialogVisible.value = true;
+                };
+
+                // Delete with confirmation
+                const handleDelete = (record) => {
+                    ElMessageBox.confirm(
+                        `Delete record from ${formatDate(record.created_at)}?`,
+                        'Confirm Delete',
+                        {
+                            confirmButtonText: 'Delete',
+                            cancelButtonText: 'Cancel',
+                            type: 'warning',
+                        }
+                    )
+                        .then(() => {
+                            axios.delete(`${API_BASE}/record/${record.id}`)
+                                .then(res => {
+                                    if (res.data.code === 200) {
+                                        ElMessage.success('Deleted successfully');
+                                        fetchRecords();
+                                    } else {
+                                        ElMessage.error('Delete failed');
+                                    }
+                                })
+                                .catch(() => ElMessage.error('Operation failed'));
+                        })
+                        .catch(() => {});
+                };
+
+                // Save record
+                const saveRecord = async () => {
+                    // Validation
+                    for (let i = 0; i < form.songs.length; i++) {
+                        const song = form.songs[i];
+                        if (!song.name || !song.artist) {
+                            ElMessage.warning(`Song #${i+1}: Track name and artist are required`);
+                            return;
+                        }
+                    }
+
+                    saving.value = true;
+                    try {
+                        if (form.id) {
+                            await axios.put(`${API_BASE}/record/${form.id}`, {
+                                created_at: form.created_at,
+                                songs: form.songs
+                            });
+                            ElMessage.success('Updated successfully');
+                        } else {
+                            await axios.post(`${API_BASE}/record`, {
+                                created_at: form.created_at,
+                                songs: form.songs
+                            });
+                            ElMessage.success('Added successfully');
+                        }
+
+                        dialogVisible.value = false;
+                        fetchRecords();
+                    } catch (err) {
+                        ElMessage.error('Save failed: ' + (err.response?.data?.msg || 'Please check backend service'));
+                    } finally {
+                        saving.value = false;
+                    }
+                };
+
+                onMounted(() => {
+                    fetchRecords();
+                });
+
+                return {
+                    records,
+                    loading,
+                    dialogVisible,
+                    dialogTitle,
+                    form,
+                    saving,
+                    formWarning,
+                    sortedRecords,
+                    formatDate,
+                    handleAdd,
+                    handleEdit,
+                    handleCopy,
+                    handleDelete,
+                    saveRecord,
+                    fetchRecords
+                };
+            }
+        });
+
+        app.use(ElementPlus);
+        app.mount('#app');
+    </script>
+</body>
+</html>
